@@ -16,3 +16,15 @@ Commands: `up`, `gui`, `start`, `stop`, `status`, `setup`, `clean`.
 Env: `BHL_NEO4J_PASSWORD`, `BHL_BOLT_PORT`, `BHL_HTTP_PORT`, `BHL_HEAP`.
 
 Requirements: Linux x64, curl, unzip, a graphical session for the GUI. If `dist.neo4j.org` is unreachable, the script extracts Neo4j and its JDK from the `neo4j:4.4` Docker image instead (needs Docker, image is removed afterwards), or you can drop `neo4j-community-*-unix.tar.gz` into `bhl/`.
+
+## Windows (PowerShell 5.1+, x64)
+
+One-liner (downloads the script to `%USERPROFILE%\bhl-portable` and runs it; first run fetches Neo4j, JRE and the GUI and asks for a Neo4j password):
+
+```powershell
+$d="$env:USERPROFILE\bhl-portable"; ni $d -ItemType Directory -Force | Out-Null; iwr -UseBasicParsing https://raw.githubusercontent.com/krolchonok/bloodhound-legacy-portable/main/bloodhound-legacy.ps1 -OutFile "$d\bloodhound-legacy.ps1"; & "$d\bloodhound-legacy.ps1"
+```
+
+Later runs: `& "$env:USERPROFILE\bhl-portable\bloodhound-legacy.ps1"`. Actions: `up` (default), `setup`, `start`, `gui`, `status`, `console`.
+
+Neo4j 4.4.48 is downloaded from this repo's [release](https://github.com/krolchonok/bloodhound-legacy-portable/releases/tag/neo4j-4.4.48-win) because `dist.neo4j.org` is geo-blocked in some regions. Offline: put `neo4j-community-4.4.48-windows.zip` next to the script or pass `-Neo4jZip` / `-JavaZip`. If scripts are blocked, run once: `Set-ExecutionPolicy -Scope Process Bypass`.
