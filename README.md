@@ -22,7 +22,7 @@ Requirements: Linux x64, curl, unzip, a graphical session for the GUI. If `dist.
 One-liner (downloads the script to `%USERPROFILE%\bhl-portable` and runs it; first run fetches Neo4j, JRE and the GUI; no prompts):
 
 ```powershell
-$d="$env:USERPROFILE\bhl-portable"; ni $d -ItemType Directory -Force | Out-Null; iwr -UseBasicParsing https://raw.githubusercontent.com/krolchonok/bloodhound-legacy-portable/main/bloodhound-legacy.ps1 -OutFile "$d\bloodhound-legacy.ps1"; & "$d\bloodhound-legacy.ps1"
+$d="$env:USERPROFILE\bhl-portable"; ni $d -ItemType Directory -Force | Out-Null; iwr -UseBasicParsing https://raw.githubusercontent.com/krolchonok/bloodhound-legacy-portable/main/bloodhound-legacy.ps1?$([guid]::NewGuid()) -OutFile "$d\bloodhound-legacy.ps1"; & "$d\bloodhound-legacy.ps1"
 ```
 
 GUI login: `bolt://127.0.0.1:7687`, user `neo4j`, password `bloodhound` (change with `-Password` or `$env:BHL_NEO4J_PASSWORD` before the first run; Neo4j needs 8+ characters).
