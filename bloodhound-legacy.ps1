@@ -14,7 +14,10 @@ param(
     [string]$Neo4jZip,
 
     # Optional: local path to pre-downloaded JRE 11 zip (OpenJDK11U-jre_x64_windows_hotspot_*.zip)
-    [string]$JavaZip
+    [string]$JavaZip,
+
+    # Neo4j password (default: bloodhound; Neo4j itself needs 8+ chars and not 'neo4j')
+    [string]$Password = $(if ($env:BHL_NEO4J_PASSWORD) { $env:BHL_NEO4J_PASSWORD } else { 'bloodhound' })
 )
 $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT' -or -not [Environment]::Is64BitOperatingSystem) {
@@ -130,17 +133,8 @@ function Initialize-Portable {
     })
     $lines += @('dbms.default_listen_address=127.0.0.1', "dbms.connector.bolt.listen_address=127.0.0.1:$bolt", "dbms.connector.http.listen_address=127.0.0.1:$http", 'dbms.memory.heap.initial_size=2g', 'dbms.memory.heap.max_size=2g')
     Set-Content -LiteralPath $config -Value $lines -Encoding ASCII
-    $secret = Read-Host 'Set Neo4j password (12+ characters: letters, digits, dot, underscore, hyphen; start with a letter or digit)' -AsSecureString
-    $ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
-    try {
-        $plain = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
-        if ($plain -cnotmatch '\A[A-Za-z0-9][A-Za-z0-9._-]{11,127}\z') { throw 'Invalid password format.' }
-        Invoke-Neo 'neo4j-admin' 'set-initial-password' $plain
-    } finally {
-        [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
-        $plain = $null
-        $secret.Dispose()
-    }
+    # No prompt, no complexity rules: -Password, $env:BHL_NEO4J_PASSWORD, or the default 'bloodhound'.
+    Invoke-Neo 'neo4j-admin' 'set-initial-password' $Password
     New-Item -ItemType File -Path $marker | Out-Null
 }
 
@@ -170,7 +164,7 @@ function Start-Database {
 }
 
 function Open-Gui {
-    Write-Host "Connect to bolt://127.0.0.1:$bolt as neo4j with the password you set."
+    Write-Host "Connect to bolt://127.0.0.1:$bolt as neo4j (default password: bloodhound, or the one you set)."
     Start-Process -FilePath (Join-Path $gui 'BloodHound.exe') -WorkingDirectory $gui
 }
 
